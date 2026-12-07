@@ -18,9 +18,10 @@ within a total-variation ball of radius 0.05 of the previous policy, with
 backtracking interpolation until it does. Second, a *global* limit: an updated
 component may enter the sampling mixture with at most 1/20 of the total mass, so
 that for whole-peptide distributions `P` and `Q`,
-`TV((1-a)P + aQ, P) <= a <= 0.05` holds exactly and independently of any sampled
-probe. One mixture component is chosen per complete generation trajectory, which
-is what makes that bound valid.
+`TV((1-a)P + aQ, P) = a * TV(Q, P) <= a <= 0.05` holds by construction and
+independently of any sampled probe, for one update against the previous
+policy. One mixture component is chosen per complete generation trajectory,
+which is what makes that bound valid.
 
 We release two audited 50,000-peptide libraries from a matched pair of runs that
 differ only in whether policy updates were admitted. The **no-update frozen
