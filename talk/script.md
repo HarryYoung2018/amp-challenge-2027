@@ -1,10 +1,10 @@
 # AMP Challenge 2027 — what to say
 
 Sat 12 Dec 2026, 08:00–10:15 AEDT, room C4.3 · 18 min = 15 + 3 Q
-**1,110 words ≈ 12:00 at a slow, loud pace.** Repeat every question before you answer it.
+**1,191 words ≈ 12:35 at a slow, loud pace.** Repeat every question before you answer it.
 
 Required: **2** category · **5** model · **6** generation · **8** ranking · **9** data. Never cut **9** or **11**.
-Checkpoints: off **7** by 6:15 · on **11** by 10:45. Running long, cut **8** to one sentence.
+Checkpoints: off **7** by 6:20 · on **11** by 11:10. Running long, cut **8** to one sentence.
 
 ---
 
@@ -16,21 +16,19 @@ Hi everyone, I'm Harry, with Arsalaan. I'll cover our generative model, how we m
 
 ### 2 · What we were aiming at — 0:50
 
-We aimed at the broad-spectrum category, and we built that into the ranking: a fixed share of our hundred is led by Gram-positive activity, a fixed share by Gram-negative.
+We aimed at the broad-spectrum category, and we built that into the ranking: twenty-five of our hundred are picked on Gram-positive activity, twenty-five on Gram-negative, and the other fifty on the broad average.
 
 Not MDR and not selectivity — we have no MDR endpoint and no haemolysis endpoint, so we would be guessing.
 
-One fact shaped every ranking choice: the experimental phase draws twenty-five of our hundred at random, so the whole list has to be good.
+And one fact shaped every ranking choice we made: the experimental phase draws twenty-five of our hundred at random, so the whole list has to be good.
 
 > Organisers' category names beat ours on the day.
 
-### 3 · The scoring function was hidden — 0:50
+### 3 · The scoring function was hidden — 0:55
 
-Fifty thousand peptides plus a ranked hundred, scored on realism, predicted activity and diversity.
+Fifty thousand peptides plus a ranked hundred, scored on realism, predicted activity and diversity. But the weights on those three were withheld until Phase 1 closed, so every team was optimising a proxy of its own making with no way to check it.
 
-The weights were withheld until Phase 1 closed, so every team optimised a proxy of its own making with no way to check it.
-
-Ours is a reward model, and it is not very good. Graded out of fold, twelve hand-computed properties in a logistic regression beat it on two of three columns. We win average precision, the one that matters for ranking.
+Ours is a reward model, and it is not very good. Graded out of fold, a logistic regression on twelve hand-computed properties beats it on two of the three columns. We only win the third, average precision — which is the one that matters for ranking.
 
 > Don't apologise, don't announce you're being brave. State the numbers and move.
 
@@ -42,83 +40,83 @@ Which led us here. Our reward model is weak and we cannot check it. So we capped
 
 ### 5 · The generative model — 1:05
 
-Ten masked discrete-diffusion models over the twenty amino acids.
+Ten masked discrete-diffusion models over the twenty amino acids. The noising is absorbing-mask: we hide residues behind a mask token, and the denoiser predicts the clean residue back, not the noise.
 
-The noising is absorbing-mask: we hide residues behind a mask token, and the denoiser predicts the clean residue back, not the noise.
+Each is small on purpose, about a million parameters. All ten come from the same corpus of six hundred and ninety-eight peptides, but each one trains on a different three of five homology-grouped folds, so they differ in data, not just in seed.
 
-Each is small on purpose, about a million parameters, and all ten train on the same six hundred and ninety-eight public peptides. They differ in data, not only in seed: each sees a different three of five homology-grouped folds.
-
-And the detail that matters next: masking is also our mutation operator. We blank a few positions and let the model refill them, so every proposal is a sequence the model already finds plausible.
+And one detail matters for the next slide: masking is also our mutation operator. We blank a few positions and let the model refill them, so every proposal is a sequence the model already finds plausible.
 
 ### 6 · How the 50,000 were made — 1:15
 
-Stage A is where we spend the expensive budget. Every candidate we score costs an oracle call to the reward ensemble, and we allowed ourselves one thousand five hundred and thirty-six — twenty-three minutes of search. That buys a hundred anchor points: the paid parents.
+Two stages. Stage A is the paid one: every candidate we score costs a call to the reward ensemble, and we allowed ourselves one thousand five hundred and thirty-six of them — twenty-three minutes of search. What that buys is a hundred anchor points, the paid parents.
 
-Stage B is free. For each of the fifty thousand we draw one of the ten models and one of the hundred parents and generate. Half the library starts from a full mask, half remasks five sites of a parent. Nothing in Stage B is scored. Then the whole library goes through selection to produce the ranked hundred.
+Stage B is free. For each of the fifty thousand we draw one of the ten models and one of the hundred parents and generate, and nothing in Stage B is scored — there is no search here.
 
-Searching costs an oracle call per candidate; sampling costs only compute. So we buy good regions, then populate them cheaply.
+Selection comes after: we score every one of the fifty thousand once, rank them, and nothing feeds back into generation.
+
+So the budget goes on finding good regions, and filling them in is free.
 
 > Say out loud that Stage B is not a search. People assume it is.
 
-### 7 · The update budget — 1:30
+### 7 · The update budget — 1:35
 
 Now the part we built. Any change to a sampling policy has to pass two independent limits.
 
-The local one constrains the conditional: we noise sixty-four reward-blind anchors per model and compare the predicted distributions. If total variation between the new policy and the old exceeds five percent anywhere, we halve the step and try again — and all ten models have to pass together.
+The local one looks at the conditional: we noise sixty-four reward-blind anchors per model, and if the new policy's distribution moves more than five percent in total variation anywhere, we halve the step and try again — and all ten models have to pass together.
 
-The global one constrains the whole peptide. An updated component enters the mixture with one-twentieth of the mass, and we draw exactly one component per generation trajectory. That gives an identity, not an estimate: the distance is alpha times the distance between the policies, so at most alpha.
+The global one looks at the whole peptide. An updated component enters the sampling mixture with one-twentieth of the mass, and we draw exactly one component per generation trajectory. That buys an identity rather than an estimate: the new mixture sits exactly alpha times as far from the old policy as the new component does, so at most one twentieth.
 
-And the caveat, before anyone asks — the local probe is in-sample, so it is a heuristic brake, and the global bound is exact but per update, so it does not bound cumulative drift.
+And the caveat, before anyone asks — the local probe is in-sample, so it is a heuristic brake; and the global bound is exact, but it is per update, so it does not bound cumulative drift.
 
-> This slide eats your slack. Past 6:15, move on.
+> This slide eats your slack. Past 6:20, move on.
 
-### 8 · Choosing and ranking the top 100 — 1:10
+### 8 · Choosing and ranking the top 100 — 1:15
 
 From the seven per-target probabilities we compute three utilities: broad, Gram-positive, Gram-negative.
 
-Then we assign ranks by cycling the objectives — broad, Gram-positive, broad, Gram-negative — so the list is fifty, twenty-five, twenty-five all the way down. That goes back to the random draw: a strong head would not help us.
+Then we assign ranks by cycling the objectives — broad, Gram-positive, broad, Gram-negative — so the list is fifty, twenty-five, twenty-five all the way down, not just at the top. That is the random draw again: twenty-five of our hundred get picked uniformly, so a strong head buys us nothing.
 
 At every rank we subtract a tenth of the cosine similarity to the closest peptide already picked, which stops the portfolio collapsing into one motif family.
 
-And there is a hard gate: anything above eighty percent similarity to any reference peptide leaves the pool for good. In the hundred we shipped, the highest is sixty-five.
+And there is a hard gate: anything above eighty percent similarity to a reference peptide leaves the pool for good. In the hundred we shipped, the highest is sixty-five percent.
 
 ### 9 · Data, and what we refused — 1:05
 
-Three training sources, all openly licensed and pinned by SHA-256: the starter kit's MIC table, the DRAMP 2.0 deposit, and a frozen ESM-2 encoder we never fine-tune. The reward ensemble is fit on two thousand four hundred and ninety-two assay contexts; the generators on six hundred and ninety-eight peptides.
+Three training sources, all openly licensed: the starter kit's MIC table, the DRAMP 2.0 deposit, and a frozen ESM-2 encoder we never fine-tune. The reward ensemble is fit on about twenty-five hundred assay contexts, the generators on under seven hundred peptides.
 
-On the right is what we refused. DBAASP, HydrAMP, GRAMPA, dbAMP, APD3, AMP Scanner — audited, then rejected for training: ambiguous redistribution terms. The organisers' reference file is used only for novelty checks, never as training data.
+On the right is what we refused. DBAASP, GRAMPA, APD3 and three more — we downloaded and audited them all, and then trained on none of them, because their redistribution terms are ambiguous. The organisers' reference file we use only for novelty checks, never as training data.
 
-And there was no manual curation: nobody hand-picked a peptide.
+And there was no manual curation at all: nobody hand-picked a peptide.
 
 > Don't rush this one. The organisers asked for it.
 
-### 10 · What we shipped — 1:05
+### 10 · What we shipped — 1:15
 
 The audit is clean: fifty thousand unique sequences, a hundred unique in the top list, no exact matches to the reference set, zero issues, re-verified from a fresh clone. Top-hundred mean predicted activity is point eight eight.
 
 And two caveats. First, the lengths take exactly two values, twenty-seven and twenty-nine — nothing at twenty-eight. Legal under the eight-to-fifty rule, but narrow, and the training corpus does not explain it. Second, half the library sits within five substitutions of one of the hundred parents.
 
-Both come from one mechanism: a remasked child inherits its parent's length, so Stage A's parents froze the distribution.
+Both trace back to those same hundred parents: a remasked child inherits its parent's length, so the parents' two lengths became the library's two lengths, and half the library is five substitutions from a parent by construction.
 
 > Say both caveats before anyone finds them.
 
-### 11 · A plain genetic algorithm beat us — 1:10
+### 11 · A plain genetic algorithm beat us — 1:15
 
-The result that did not go our way. We ran a matched comparison and changed exactly one thing: whether policy updates were admitted.
+And the result that did not go our way. We ran a matched comparison of the search, changing exactly one thing: whether policy updates were admitted.
 
-Top row is the frozen mixture with no updates. Middle row is the total-variation updating run — the machinery we built — and it did not beat doing nothing. Bottom row is a plain genetic algorithm on fixed defaults, with no diffusion model anywhere, and it beat both.
+Top row is frozen, no updates. Middle row is the total-variation updating run — the machinery we actually built — and it did not beat doing nothing. Then a third run, outside that pair: a plain genetic algorithm on fixed defaults, with no diffusion model anywhere. It beat both.
 
-The numbers are close, but the ordering is the wrong way round for us. We committed to the frozen mixture before any of this ran. The better number arrived afterwards. We shipped the commitment, and published the updating run beside it.
+The numbers are close, but the ordering is the wrong way round for us. We committed to the frozen mixture before any of this ran; the better number arrived afterwards. We shipped the commitment, and published the updating run beside it.
 
 > Don't soften it. Don't cut it.
 
-### 12 · Takeaways — 1:00
+### 12 · Takeaways — 1:05
 
 Three things.
 
-First, the binding constraint was our surrogate. Three of our seven targets carry almost no out-of-fold signal, so searching harder would only have found better-looking guesses.
+First, the binding constraint was our surrogate, not our search. Three of our seven targets carry almost no out-of-fold signal, so searching harder would only have found peptides our own model liked more.
 
-Second, and this is the one I care about most: a bound on drift is not an acquisition function. It never tells you where to look.
+Second, and this is the one I care about most: a bound on drift is not an acquisition function. It tells you how far you may move; it never tells you where to look.
 
 Third, pre-committing beats post-selecting — decide what you will ship before you can see which choice flatters you.
 
@@ -126,7 +124,7 @@ And we do not yet know whether any of this works. The experimental phase will te
 
 ### 13 · Thank you — 0:20
 
-Everything in this talk is public and reproducible: one command rebuilds the submission byte for byte. We are both looking for PhD positions. Thank you.
+Everything in this talk is public and reproducible — one command rebuilds the submission byte for byte, and the repository is up there. Thank you.
 
 > Leave this slide up through questions.
 

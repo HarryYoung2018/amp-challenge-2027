@@ -105,55 +105,65 @@ No validation split and no early stopping --- say it if asked.}
 
 % ---------------------------------------------------------------- 6 ----------
 \begin{frame}{How the 50{,}000 were made}
+% Two bands, both left to right, four columns each. The two numbers in the
+% band labels -- 1,536 and 0 -- are the whole slide. Selection sits OUTSIDE
+% the bands on purpose: it scores every one of the 50,000, so it must not
+% hide under a label saying nothing is scored.
 \begin{center}
-\resizebox{0.96\textwidth}{!}{%
+\resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
-    font=\footnotesize, node distance=4mm,
+    font=\small,
     box/.style={draw=accent!70, fill=accent!8, rounded corners=2pt,
-                align=center, inner sep=4pt, minimum height=11mm,
-                text width=23mm},
-    dat/.style={draw=muted, fill=black!4, rounded corners=2pt,
-                align=center, inner sep=4pt, minimum height=11mm,
-                text width=19mm},
-    fin/.style={draw=good, fill=good!10, rounded corners=2pt,
-                align=center, inner sep=4pt, minimum height=11mm,
-                text width=22mm},
-    ar/.style={-{Stealth[length=2.2mm]}, draw=muted, very thick},
-    lbl/.style={font=\footnotesize\bfseries, text=muted},
+                align=center, inner sep=4pt, minimum height=12mm,
+                text width=28mm},
+    fin/.style={draw=good, fill=good!12, very thick, rounded corners=2pt,
+                align=center, inner sep=4pt, minimum height=12mm,
+                text width=28mm},
+    ar/.style={-{Stealth[length=2.8mm]}, draw=muted, very thick},
+    tag/.style={font=\footnotesize, text=muted, anchor=west},
   ]
-  \node[dat] (corpus) {698 public\\peptides};
-  \node[box, right=of corpus] (gens) {\textbf{10} diffusion\\models};
-  \node[box, right=of gens]  (search) {evolutionary\\remasking search};
-  \node[box, right=of search] (reward) {reward ensemble\\7 targets};
-  \node[fin, right=of reward] (parents) {\textbf{100}\\paid parents};
-  \node[lbl, above=1mm of search.north]
-       {STAGE A \;---\; 1{,}536 scored calls, 23 min};
+  % ---- Stage A: the paid row ------------------------------------------
+  \node[box] (gens)    at (0,0)    {\textbf{10} diffusion\\models};
+  \node[box] (search)  at (3.9,0)  {remasking search};
+  \node[box] (reward)  at (7.8,0)  {reward ensemble\\7 targets};
+  \node[fin] (parents) at (11.7,0) {\textbf{100}\\paid parents};
 
-  \draw[ar] (corpus) -- (gens);
-  \draw[ar] (gens)   -- (search);
-  \draw[ar] (search) -- (reward);
+  \draw[ar] (gens) -- (search);
   \draw[ar] (reward) -- (parents);
-  \draw[ar, dashed] (reward.south) -- ++(0,-4mm) -| (search.south);
+  % the search loop, drawn as a tight pair so it reads as one cycle
+  \draw[ar]         ([yshift=3mm]search.east)  -- ([yshift=3mm]reward.west);
+  \draw[ar,dashed]  ([yshift=-3mm]reward.west) -- ([yshift=-3mm]search.east);
 
-  \node[box, below=13mm of gens, text width=28mm] (samp)
-       {one-shot sampler\\1 of 10 models,\\1 of 100 parents};
-  \node[fin, right=6mm of samp, text width=24mm] (lib)
-       {\textbf{50{,}000}\\unique peptides};
-  \node[box, right=6mm of lib, text width=26mm] (sel)
-       {greedy\\diversity-penalised\\portfolio};
-  \node[fin, right=6mm of sel, text width=20mm] (top)
-       {ranked\\\textbf{top 100}};
-  \node[lbl, below=1mm of samp.south] {STAGE B \;---\; nothing is scored};
+  % ---- Stage B: the free row, then selection --------------------------
+  \node[box] (samp) at (0,-3.0)    {draw 1 of 10 models,\\1 of 100 parents};
+  \node[fin] (lib)  at (3.9,-3.0)  {\textbf{50{,}000}\\unique peptides};
+  \node[box] (sel)  at (7.8,-3.0)  {rank cycle,\\diversity penalty,\\novelty gate};
+  \node[fin] (top)  at (11.7,-3.0) {ranked\\\textbf{top 100}};
 
-  \draw[ar] (parents.south) -- ++(0,-5mm) -| (samp.north);
   \draw[ar] (samp) -- (lib);
   \draw[ar] (lib)  -- (sel);
   \draw[ar] (sel)  -- (top);
+
+  % ---- Bands and their labels -----------------------------------------
+  \begin{scope}[on background layer]
+    \node[fill=black!6, rounded corners=3pt, inner sep=3mm,
+          fit=(gens)(parents)] (bandA) {};
+    \node[fill=black!6, rounded corners=3pt, inner sep=3mm,
+          fit=(samp)(lib)]     (bandB) {};
+  \end{scope}
+
+  \node[tag] at ([yshift=3.2mm]bandA.north west)
+       {\textbf{STAGE A} \; paid search \;---\; \textbf{1{,}536} scored
+        calls, 23 min};
+  \node[tag] at ([yshift=3.2mm]bandB.north west)
+       {\textbf{STAGE B} \; free generation \;---\; \textbf{0} scored calls};
+  \node[tag] at ($(sel.north west)+(-3.5mm,6.7mm)$)
+       {selection \;---\; every candidate scored once, nothing fed back};
 \end{tikzpicture}}
 \end{center}
 
-\srcnote{Stage B is free: half the library starts from a \key{full mask},
-half remasks \key{five sites} of a parent.}
+\srcnote{Half the library starts from a \key{full mask}, half remasks
+\key{five sites} of a parent.}
 
 \note{%
 Searching costs an oracle call per candidate; sampling costs nothing but
@@ -377,30 +387,22 @@ whether any of this works.}
   {\large\texttt{github.com/HarryYoung2018/amp-challenge-2027}}
 \end{center}
 
-\bigskip
+\vfill
 \begin{columns}[t]
-\begin{column}{0.54\textwidth}
-  \begin{block}{We are both looking for PhD positions}
-    Sequential decision making\\
-    for scientific discovery
-    % EDIT: this is what you want to be ASKED about, so name one or two
-    % things. A four-item list reads as keywords and invites no question.
-    % Dropped from here: causality, world models. Put one back only if you
-    % actually want somebody to open with it.
-  \end{block}
+\begin{column}{0.48\textwidth}
+  \begin{center}
+    Yonghan (Harry) Yang \\
+    \sub{\texttt{yonghan.yang@mbzuai.ac.ae}}
+  \end{center}
 \end{column}
-\begin{column}{0.42\textwidth}
-  Yonghan (Harry) Yang \\
-  \sub{\texttt{yonghan.yang@mbzuai.ac.ae}}
-
-  \smallskip
-  Syed Arsalaan Nadim \\
-  \sub{\texttt{syed.nadim@mbzuai.ac.ae}}
+\begin{column}{0.48\textwidth}
+  \begin{center}
+    Syed Arsalaan Nadim \\
+    \sub{\texttt{syed.nadim@mbzuai.ac.ae}}
+  \end{center}
 \end{column}
 \end{columns}
-
-\srcnote{All values shown are internal model predictions. No wet-lab
-validation is claimed.}
+\vfill
 
 \note{%
 Leave this slide up through questions, so the repository URL and your contact
