@@ -1,0 +1,40 @@
+% ============================================================================
+% AMP Challenge 2027 -- team Les Go -- NeurIPS 2026 Competition Track
+% Panel slot: 18 minutes = 15 presentation + 3 questions.
+% This deck is 13 numbered slides, scripted at 14:25. See speaker-notes.tex.
+%
+% THIS is the main document. In Overleaf: Menu -> Compiler -> XeLaTeX.
+% (pdfLaTeX and LuaLaTeX also work; XeLaTeX gives the best metropolis fonts.)
+%
+% Files: preamble.tex     packages, theme, colours, macros, type rules
+%        body-main.tex    the talk (13 numbered frames)
+%        body-backup.tex  backup frames for Q&A and the poster
+% ============================================================================
+\documentclass[aspectratio=169,12pt]{beamer}
+
+\input{preamble}
+
+% ---- Title block -----------------------------------------------------------
+\title{Evolutionary diffusion under a distribution-distance budget}
+\subtitle{Target-specific activity modelling and diversity-aware selection}
+\author{Yonghan (Harry) Yang \quad Syed Arsalaan Nadim \\[0.5em]
+  Team \textbf{Les Go} \,\textbar\, MBZUAI}
+\date{AMP Challenge 2027 \,\textbar\, NeurIPS 2026 Competition Track}
+% ----------------------------------------------------------------------------
+
+% Speaker notes are hidden. To present with them on a second screen, swap this
+% line for: \setbeameroption{show notes on second screen=right}
+\setbeameroption{hide notes}
+
+\begin{document}
+
+\maketitle
+
+\input{body-main}
+
+% Backup frames. They were written against a 10pt base, so each one carries
+% beamer's [shrink] option and scales itself to the 12pt frame. The guard lets
+% the deck compile from a checkout that does not carry the backup file.
+\IfFileExists{body-backup.tex}{\input{body-backup}}{}
+
+\end{document}

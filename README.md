@@ -42,6 +42,7 @@ libraries can be inspected without running the model.
 | `checkpoints/competition/training/` | Exact training projections for every trained model. |
 | `src/amp_challenge/` | Generation, search, reward and selection code. |
 | `MANIFEST.json`, `CHECKSUMS.sha256` | Identities for every shipped file. |
+| `talk/` | Slides and speaker notes for the NeurIPS 2026 AMP Challenge panel. |
 
 The 2.5 GB weight bundle for the updating run's 640-component mixture is
 attached to the tagged GitHub release rather than committed, together with that

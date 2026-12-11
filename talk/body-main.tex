@@ -1,0 +1,406 @@
+% ============================================================================
+% MAIN TALK -- 12 content frames (slide 1 is \maketitle). Scripted at 14:25
+% for a 15-minute slot. The argument lives in speaker-notes.tex; the slides
+% carry only the claim and the numbers.
+%
+% House rules (see preamble.tex): no \small or smaller inside a frame, one
+% claim per frame. Running long? Cut frame 8 ("Choosing the top 100") first;
+% its diversity penalty reappears as a caveat on frame 10. Never cut frame 11.
+%
+% The panel asked us to cover five things. They are on these frames:
+%   generative model ................ 5
+%   the 50,000: generation+selection  6
+%   top-100 selection and ranking ... 8
+%   data, databases, filters ........ 9
+%   team objectives and category .... 2
+% ============================================================================
+
+% ---------------------------------------------------------------- 2 ----------
+\begin{frame}{What we were aiming at}
+\begin{itemize}\spread
+  \item \key{Broad-spectrum first}, with Gram-positive and Gram-negative
+        held at a fixed share of the list.
+  \item \dn{Not MDR, not selectivity} --- our reward has no MDR-specific and
+        no haemolysis endpoint.
+  \item \key{Full track}: public repository, MIT, \texttt{uv run generate},
+        fixed seed, byte-identical output.
+\end{itemize}
+
+\srcnote{The experimental phase draws 25 of our 100 at random, so the whole
+list has to be good --- not just its head.}
+
+\note{%
+Say the category out loud and move on. Broad-spectrum is the primary target
+and it is built into the rank cycle, not asserted here.\\
+We are not claiming MDR or selectivity because we cannot measure them: the
+reward predicts a binary per-target activity probability and nothing else.}
+\end{frame}
+
+% ---------------------------------------------------------------- 3 ----------
+\begin{frame}{The task, and the twist}
+\key{50{,}000} peptides, plus a ranked \key{top 100}.
+
+\medskip
+Scored on realism, activity and diversity --- with the weights
+\dn{withheld until Phase 1 closed}, by design.
+
+\bigskip
+\begin{center}
+  \Large Every team optimised \key{a proxy of its own making}.
+\end{center}
+
+\medskip
+\begin{center}
+\begin{tabular}{lccc}
+  \toprule
+  \textit{graded out of fold} & Brier $\downarrow$ & ROC-AUC $\uparrow$ & AP $\uparrow$ \\
+  \midrule
+  Our reward ensemble            & 0.201 & 0.675 & \up{0.826} \\
+  Descriptor logistic regression & \up{0.197} & \up{0.684} & 0.819 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\note{%
+Twelve hand-computed properties into a logistic regression beat our ensemble
+on three of four metrics. We open on our weakest number on purpose.\\
+Out of fold, grouped by homology at 80\% identity and by source study --- so
+this is a hard estimate, not a flattering one.\\
+AP is the column that matters for ranking, and it is the one we win.}
+\end{frame}
+
+% ---------------------------------------------------------------- 4 ----------
+\begin{frame}[standout]
+If our only guide is a surrogate\\
+we cannot check,\\[0.9em]
+the question is not \emph{how hard can we optimise it}\\[0.9em]
+but \textbf{how far should it be allowed to move us.}
+\end{frame}
+
+% ---------------------------------------------------------------- 5 ----------
+\begin{frame}{The generative model}
+\key{Ten} masked discrete-diffusion models over the 20 amino acids.
+
+\medskip
+\begin{itemize}\spread
+  \item Absorbing-mask noising, 64 levels; the denoiser predicts the
+        \key{clean} residue, not the noise.
+  \item Six layers, width 128, \key{1.0\,M parameters} each. Trained on
+        \key{698} public peptides.
+  \item The ten differ in \emph{data}, not only in seed: each sees a
+        different 3 of 5 homology-grouped folds.
+\end{itemize}
+
+\srcnote{Masking is also the mutation operator, so every proposal stays on
+the learned manifold:\quad
+\texttt{KWKLFKKI\dn{\_\_\_}KK}\, $\rightarrow$ \,\texttt{KWKLFKKI\up{GEV}KK}}
+
+\note{%
+Absorbing-mask diffusion in one sentence: hide residues behind a mask token,
+train the model to put the right ones back. Cosine schedule, 64 levels,
+cross-entropy on masked positions only.\\
+Ten models because there are exactly ten ways to choose 3 of 5
+homology-grouped folds.\\
+No validation split and no early stopping --- say it if asked.}
+\end{frame}
+
+% ---------------------------------------------------------------- 6 ----------
+\begin{frame}{How the 50{,}000 were made}
+\begin{center}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\footnotesize, node distance=4mm,
+    box/.style={draw=accent!70, fill=accent!8, rounded corners=2pt,
+                align=center, inner sep=4pt, minimum height=11mm,
+                text width=23mm},
+    dat/.style={draw=muted, fill=black!4, rounded corners=2pt,
+                align=center, inner sep=4pt, minimum height=11mm,
+                text width=19mm},
+    fin/.style={draw=good, fill=good!10, rounded corners=2pt,
+                align=center, inner sep=4pt, minimum height=11mm,
+                text width=22mm},
+    ar/.style={-{Stealth[length=2.2mm]}, draw=muted, very thick},
+    lbl/.style={font=\footnotesize\bfseries, text=muted},
+  ]
+  \node[dat] (corpus) {698 public\\peptides};
+  \node[box, right=of corpus] (gens) {\textbf{10} diffusion\\models};
+  \node[box, right=of gens]  (search) {evolutionary\\remasking search};
+  \node[box, right=of search] (reward) {reward ensemble\\7 targets};
+  \node[fin, right=of reward] (parents) {\textbf{100}\\paid parents};
+  \node[lbl, above=1mm of search.north]
+       {STAGE A \;---\; 1{,}536 scored calls, 23 min};
+
+  \draw[ar] (corpus) -- (gens);
+  \draw[ar] (gens)   -- (search);
+  \draw[ar] (search) -- (reward);
+  \draw[ar] (reward) -- (parents);
+  \draw[ar, dashed] (reward.south) -- ++(0,-4mm) -| (search.south);
+
+  \node[box, below=13mm of gens, text width=28mm] (samp)
+       {one-shot sampler\\1 of 10 models,\\1 of 100 parents};
+  \node[fin, right=6mm of samp, text width=24mm] (lib)
+       {\textbf{50{,}000}\\unique peptides};
+  \node[box, right=6mm of lib, text width=26mm] (sel)
+       {greedy\\diversity-penalised\\portfolio};
+  \node[fin, right=6mm of sel, text width=20mm] (top)
+       {ranked\\\textbf{top 100}};
+  \node[lbl, below=1mm of samp.south] {STAGE B \;---\; nothing is scored};
+
+  \draw[ar] (parents.south) -- ++(0,-5mm) -| (samp.north);
+  \draw[ar] (samp) -- (lib);
+  \draw[ar] (lib)  -- (sel);
+  \draw[ar] (sel)  -- (top);
+\end{tikzpicture}}
+\end{center}
+
+\srcnote{Stage B is free: half the library starts from a \key{full mask},
+half remasks \key{five sites} of a parent.}
+
+\note{%
+Searching costs an oracle call per candidate; sampling costs nothing but
+compute. So we spend the expensive budget locating 100 good regions, then
+populate those regions cheaply.\\
+Stage B is NOT a search. Nothing in it is scored. Only full regeneration can
+change length; a remasked child always inherits its parent's length.\\
+1,536 paid evaluations, 50,000 delivered sequences, no cluster.}
+\end{frame}
+
+% ---------------------------------------------------------------- 7 ----------
+\begin{frame}{The update budget}
+Any change to a sampling policy must pass \key{two independent limits}.
+
+\medskip
+\begin{columns}[t]
+\begin{column}{0.47\textwidth}
+  \textbf{1. Local} --- the conditional
+
+  \smallskip
+  64 reward-blind anchors per model, noised to a random level:
+  \[ \max_{\text{rows}} \tv(\pi_{\text{new}}, \pi_{\text{old}}) \le 0.05 \]
+  All ten must pass, or the parameter step is halved.
+\end{column}
+\begin{column}{0.49\textwidth}
+  \textbf{2. Global} --- the whole peptide
+
+  \smallskip
+  A new component enters with mass $\alpha = 1/20$, \key{one component per
+  trajectory}:
+  \[ \tv\big((1\!-\!\alpha)P + \alpha Q,\; P\big) = \alpha\,\tv(Q,P) \]
+  At most $\alpha$, by construction --- not by probe.
+\end{column}
+\end{columns}
+
+\srcnote{\dn{\textbf{Note:}} the local probe is in-sample; the global bound
+is \emph{per update}, not cumulative.}
+
+\note{%
+It is a trust region: a formal limit on how far one update may move the thing
+that generates your output.\\
+Why one draw per trajectory: re-drawing a component at every diffusion step
+would mix policies WITHIN a sequence and void the equality.\\
+Say the caveat out loud. After 63 updates the original component retains
+(19/20)\^{}63 = 3.9\% of the mass. Our own code records
+global\_five\_percent\_constraint\_proven = False for exactly this reason.}
+\end{frame}
+
+% ---------------------------------------------------------------- 8 ----------
+\begin{frame}{Choosing and ranking the top 100}
+Three utilities per candidate: \texttt{broad}, \texttt{gram\_positive},
+\texttt{gram\_negative}.
+
+\medskip
+\begin{itemize}\spread
+  \item \key{Rank cycle} --- broad, Gram-pos, broad, Gram-neg: the list is
+        50\,/\,25\,/\,25 \emph{all the way down}.
+  \item \key{Diversity penalty} at every rank:
+        utility $-\;0.10 \times$ closest already-picked.
+  \item \key{Hard novelty gate}: $\le 0.8$ indel similarity to all
+        39{,}448 reference peptides, or out of the pool for good.
+\end{itemize}
+
+\bigskip
+\begin{center}
+  \Large Highest reference similarity in the shipped 100:
+  \up{\textbf{0.6512}}.
+\end{center}
+
+\note{%
+THE reason for the rank cycle: the experimental phase draws 25 of our 100
+uniformly at random. We need the whole list to be good, not a strong head.\\
+Cosine similarity on L2-normalised ESM-2 embeddings; the penalty stops the
+portfolio collapsing into one motif family.\\
+gram\_positive is 3 targets, gram\_negative is 4.}
+\end{frame}
+
+% ---------------------------------------------------------------- 9 ----------
+\begin{frame}{Data, and what we refused}
+\begin{columns}[t]
+\begin{column}{0.48\textwidth}
+  \textbf{\up{Trained on}}
+  \begin{itemize}
+    \item Starter-kit MIC table \sub{(CC-BY-4.0)}
+    \item DRAMP 2.0 \sub{(CC0)}
+    \item ESM-2 8M, frozen \sub{(MIT)}
+  \end{itemize}
+  \smallskip
+  Reward: 2{,}492 assay contexts, 952 peptides, 7 targets.
+  Generators: 698 peptides.
+\end{column}
+\begin{column}{0.48\textwidth}
+  \textbf{\dn{Refused for training}}
+  \begin{itemize}
+    \item DBAASP, HydrAMP, GRAMPA, dbAMP, APD3, AMP Scanner
+          \sub{--- ambiguous redistribution terms}
+    \item The organisers' reference FASTA \sub{--- novelty checks only}
+  \end{itemize}
+\end{column}
+\end{columns}
+
+\srcnote{Filters: 20 canonical residues, length 8--50, modified peptides
+quarantined rather than coerced, MIC right-censoring preserved, folds grouped
+by homology and study. \key{No manual curation} of the library or the top 100
+--- the only human decision was which sources to admit.}
+
+\note{%
+Every dataset is openly licensed and pinned by SHA-256, and the normalised
+training projections ship by value in the repository, so the disclosure is
+checkable rather than asserted.\\
+Sixteen of seventeen pinned artifacts are marked review\_required; data
+preparation fails if that flag is flipped without a written decision.\\
+Nobody hand-picked a peptide. Seed 42, one command, byte-identical output.}
+\end{frame}
+
+% --------------------------------------------------------------- 10 ----------
+\begin{frame}{What we shipped}
+\begin{columns}[T]
+\begin{column}{0.46\textwidth}
+  \begin{tabular}{lr}
+    \toprule
+    \multicolumn{2}{l}{\textbf{Audit} \sub{vs 39{,}448 refs}} \\
+    \midrule
+    Library / unique        & \up{50{,}000} \\
+    Top 100 / unique        & \up{100} \\
+    Exact reference matches & \up{0} \\
+    Audit issues            & \up{0} \\
+    \bottomrule
+  \end{tabular}
+
+  \medskip
+  Top-100 mean activity \textbf{0.879}.
+\end{column}
+\begin{column}{0.50\textwidth}
+  \begin{block}{\alert{Two caveats we are not hiding}}
+    \textbf{1.} Lengths take two values: 27 and 29. Nothing at 28.
+
+    \smallskip
+    \textbf{2.} Half the library sits within \dn{five substitutions} of one
+    of 100 parents.
+  \end{block}
+\end{column}
+\end{columns}
+
+\srcnote{Re-verified from a fresh clone: 493/493 checksums pass.
+\texttt{uv run generate} --- no arguments, seed 42 --- rebuilds the submitted
+files byte for byte.}
+
+\note{%
+Say both caveats before anyone finds them. Owning them costs nothing and buys
+credibility for the next slide.\\
+On length: the training corpus does NOT explain it -- only 30 of 698 training
+peptides are 27-29 residues. It emerged in Stage A and Stage B froze it in,
+because a child inherits its parent's length.\\
+Wide in count, narrower in origin. That is the honest description.}
+\end{frame}
+
+% --------------------------------------------------------------- 11 ----------
+\begin{frame}{A plain genetic algorithm beat us}
+\begin{center}
+\begin{tabular}{lcc}
+  \toprule
+  Search variant & Paid top-100 mean & Shipped? \\
+  \midrule
+  No-update frozen mixture & 0.8790 & \up{yes --- primary} \\
+  Total-variation updating & 0.8781 & published alongside \\
+  Genetic algorithm \sub{(fixed defaults)} & \dn{\textbf{0.8835}} & no \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\bigskip
+\begin{center}
+  \Large We shipped the \key{frozen} mixture: the policy we committed to,\\
+  not the better number we found afterwards.
+\end{center}
+
+\note{%
+Do not soften this slide. Do not cut it. It is the most credible thing in the
+talk.\\
+Matched comparison: we changed exactly one thing, whether policy updates were
+admitted. The GA ran on fixed defaults -- nobody tuned it.\\
+Metric: mean predicted activity over the 100 highest-scoring search-time
+candidates that pass the 0.8 reference gate. One proxy metric, one seed, our
+own reward model. Not a claim about diffusion versus GAs in general.}
+\end{frame}
+
+% --------------------------------------------------------------- 12 ----------
+\begin{frame}{Takeaways}
+\begin{enumerate}\spread
+  \item \key{The binding constraint was surrogate quality, not search
+        strength.} Three of our seven targets carry almost no signal.
+  \item \key{A bound on drift is not an acquisition function.} It never tells
+        you where to look.
+  \item \key{Pre-committing beats post-selecting.} We published the variant
+        that lost and shipped the one we had committed to.
+\end{enumerate}
+
+\srcnote{We do use uncertainty --- Thompson sampling from a Bayesian
+posterior. What we refused was to read it off disagreement between ten models
+trained on the same peptides.}
+
+\note{%
+Ten models sharing an architecture, a recipe and overlapping folds of the
+same 698 peptides have correlated errors: their disagreement measures
+initialisation noise, and would be smallest exactly where it should be
+largest.\\
+Land on the experimental phase. The honest ending is that we do not yet know
+whether any of this works.}
+\end{frame}
+
+% --------------------------------------------------------------- 13 ----------
+% Closing frame. Sits before \appendix, so it is the last numbered slide and
+% the one left on screen during questions.
+\begin{frame}{Thank you}
+\begin{center}
+  \textbf{Everything in this talk is public and reproducible.}
+
+  \medskip
+  {\large\texttt{github.com/HarryYoung2018/amp-challenge-2027}}
+\end{center}
+
+\bigskip
+\begin{columns}[t]
+\begin{column}{0.54\textwidth}
+  \begin{block}{We are both looking for PhD positions}
+    Sequential decision making, AI4Science,\\
+    causality and world models
+    % EDIT: adjust this line to what you want to be asked about.
+  \end{block}
+\end{column}
+\begin{column}{0.42\textwidth}
+  Yonghan (Harry) Yang \\
+  \sub{\texttt{yonghan.yang@mbzuai.ac.ae}}
+
+  \smallskip
+  Syed Arsalaan Nadim \\
+  \sub{\texttt{syed.nadim@mbzuai.ac.ae}}
+\end{column}
+\end{columns}
+
+\srcnote{All values shown are internal model predictions. No wet-lab
+validation is claimed.}
+
+\note{%
+Leave this slide up through questions, so the repository URL and your contact
+details stay on screen.\\
+Land on the experimental phase rather than on the ranking.}
+\end{frame}

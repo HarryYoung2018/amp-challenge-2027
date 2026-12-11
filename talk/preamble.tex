@@ -1,0 +1,80 @@
+% ============================================================================
+% PREAMBLE -- \input by amp-challenge-talk.tex, which declares the class.
+%
+% Readability rules for this deck (keep them):
+%   * The class is 12pt. Nothing in body-main.tex may shrink text below
+%     \normalsize except a source line via \srcnote.
+%   * No \small, \footnotesize or \scriptsize inside a content frame.
+%     If a frame does not fit at \normalsize, the frame has too much on it.
+%   * One claim per frame. Numbers belong on the slide; sentences do not.
+% ============================================================================
+
+% --- Theme -------------------------------------------------------------------
+% Metropolis ships with TeX Live and Overleaf (package: beamertheme-metropolis).
+% It looks best under XeLaTeX or LuaLaTeX; it also compiles under pdfLaTeX.
+\usetheme{metropolis}
+\metroset{sectionpage=none, numbering=fraction, progressbar=frametitle,
+          block=fill}
+
+% fontenc/inputenc are needed under pdfLaTeX and unwanted under XeLaTeX and
+% LuaLaTeX, so the deck compiles unchanged on any of the three engines.
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\fi
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{appendixnumberbeamer}   % backup slides stop the frame counter
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,shapes.geometric}
+
+% --- Colours -----------------------------------------------------------------
+\definecolor{accent}{HTML}{1F6FB2}   % blue   : our method
+\definecolor{warn}{HTML}{C2531A}     % orange : caveats, weak evidence
+\definecolor{good}{HTML}{2E7D4F}     % green  : verified facts
+\definecolor{muted}{HTML}{6B7280}    % grey   : secondary text
+\setbeamercolor{frametitle}{bg=accent}
+\setbeamercolor{progress bar}{fg=warn}
+\setbeamercolor{alerted text}{fg=warn}
+
+% --- Type --------------------------------------------------------------------
+% Frame titles a touch larger than metropolis default, and room to breathe.
+\setbeamerfont{frametitle}{size=\Large, series=\bfseries}
+\setbeamerfont{title}{size=\LARGE, series=\bfseries}
+\setbeamerfont{subtitle}{size=\large}
+\setbeamerfont{author}{size=\normalsize}
+\setbeamerfont{date}{size=\normalsize}
+\setbeamerfont{block title}{size=\large, series=\bfseries}
+\setbeamerfont{itemize/enumerate body}{size=\normalsize}
+\setbeamerfont{itemize/enumerate subbody}{size=\normalsize}
+\setbeamersize{text margin left=7mm, text margin right=7mm}
+
+% Tables: wider rows read better from the back of a room.
+\renewcommand{\arraystretch}{1.35}
+
+% --- Small helpers -----------------------------------------------------------
+\newcommand{\tv}{\operatorname{TV}}                   % total variation
+\newcommand{\up}[1]{\textcolor{good}{#1}}             % verified / good
+\newcommand{\dn}[1]{\textcolor{warn}{#1}}             % caveat / weak
+\newcommand{\key}[1]{\textcolor{accent}{\textbf{#1}}} % emphasis
+\newcommand{\sub}[1]{{\small\textcolor{muted}{#1}}}   % sub-caption
+
+% Footnote-sized source line, bottom of frame, no marker.
+\newcommand{\srcnote}[1]{%
+  \vfill
+  {\footnotesize\color{muted}#1\par}%
+}
+
+% A single headline line, centred, for the one-idea frames.
+\newcommand{\headline}[1]{%
+  \vfill
+  \begin{center}\Large #1\end{center}
+  \vfill
+}
+
+% Tighter lists
+\setbeamertemplate{itemize items}[circle]
+\setlength{\leftmargini}{1.4em}
+\setlength{\leftmarginii}{1.2em}
+\newcommand{\spread}{\setlength{\itemsep}{0.5em}}
