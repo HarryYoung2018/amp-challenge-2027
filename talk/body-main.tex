@@ -328,8 +328,8 @@ Wide in count, narrower in origin. That is the honest description.}
 
 \medskip
 \begin{center}
-  \large We shipped the \key{frozen} mixture: the policy we committed to,\\
-  not the better number we found afterwards.
+  \large We committed to the \key{frozen} mixture before this table existed.\\
+  The better number came later. We shipped the commitment.
 \end{center}
 
 \note{%
@@ -345,12 +345,13 @@ own reward model. Not a claim about diffusion versus GAs in general.}
 % --------------------------------------------------------------- 12 ----------
 \begin{frame}{Takeaways}
 \begin{enumerate}\spread
-  \item \key{The binding constraint was surrogate quality, not search
-        strength.} Three of our seven targets carry almost no signal.
+  \item \key{The surrogate was the binding constraint.} Three of our seven
+        targets carry almost no signal, so searching harder would only have
+        found better-looking guesses.
   \item \key{A bound on drift is not an acquisition function.} It never tells
         you where to look.
-  \item \key{Pre-committing beats post-selecting.} We published the variant
-        that lost and shipped the one we had committed to.
+  \item \key{Pre-committing beats post-selecting.} Decide what you will ship
+        before you can see which choice flatters you.
 \end{enumerate}
 
 \srcnote{We do use uncertainty --- Thompson sampling from a Bayesian

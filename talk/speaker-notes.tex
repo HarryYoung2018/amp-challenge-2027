@@ -343,9 +343,10 @@ the total-variation updating run --- the machinery we actually built --- and
 it did not beat doing nothing. And the bottom row is a plain genetic
 algorithm on fixed defaults, with no diffusion model in the loop anywhere,
 and it beat both. The numbers are close, but the ordering is the wrong way
-round for us. So we shipped the frozen mixture: the policy we had committed
-to in advance, not the better number we found afterwards. And we published
-the updating run beside it, including all sixty-three updates it accepted.}
+round for us. We had committed to the frozen mixture in advance, before any
+of this was run. The better number arrived afterwards. We shipped the
+commitment, and published the updating run beside it, including all
+sixty-three updates it accepted.}
 \more{Let me be precise about what this is and is not. One proxy metric, one
 seed, our own reward model --- not a claim that genetic algorithms beat
 diffusion models in general. What it does establish is that our update
@@ -359,16 +360,16 @@ arguably makes the result worse for us, not better.}
 of the talk.}
 
 \slide{12}{Takeaways}{1:00}{14:05}
-\say{Three things to take away. First, what limited us was the quality of our
-surrogate, not the strength of our search --- three of our seven targets carry
-almost no out-of-fold signal, so any gain from pushing harder was
-unverifiable, and we chose not to push. Second, and this is the one I care
+\say{Three things to take away. First, the binding constraint was our
+surrogate. Three of our seven targets carry almost no out-of-fold signal, so
+searching harder would only have found better-looking guesses, and we chose
+not to. Second, and this is the one I care
 about most: a bound on drift is not an acquisition function. It never tells
 you where to look. We do use uncertainty, through Thompson sampling from a
 posterior --- what we refused to do was read uncertainty off disagreement
 between ten models trained on the same peptides. Third, pre-committing beats
-post-selecting: we published the variant that lost and shipped the one we had
-committed to. And the honest ending is that we do not yet know whether any of
+post-selecting --- decide what you will ship before you can see which choice
+flatters you. And the honest ending is that we do not yet know whether any of
 this works. The experimental phase will tell us.}
 \more{Our ten models share an architecture, a recipe and overlapping folds of
 the same six hundred and ninety-eight peptides, so their errors are
