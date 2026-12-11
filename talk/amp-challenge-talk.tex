@@ -34,9 +34,25 @@ diversity-aware peptide selection}
 
 \input{body-main}
 
-% Backup frames. They were written against a 10pt base, so each one carries
-% beamer's [shrink] option and scales itself to the 12pt frame. The guard lets
-% the deck compile from a checkout that does not carry the backup file.
+% ---- Backup frames ---------------------------------------------------------
+% They were written against a 10pt base and are dense by design: reference
+% material for questions, not slides to read from the back of the room. Give
+% them back the 10pt size steps so they render at the size they were written
+% at. These are the stock 10pt-class values; redefining them here, after
+% body-main, leaves the numbered slides untouched.
+% Each backup frame also carries beamer's [shrink] option as a safety net, so
+% anything that still does not fit scales itself rather than running off the
+% slide. With these sizes in force that should be a small correction or none.
+\renewcommand{\tiny}       {\fontsize{5}{6}\selectfont}
+\renewcommand{\scriptsize} {\fontsize{7}{8}\selectfont}
+\renewcommand{\footnotesize}{\fontsize{8}{9.5}\selectfont}
+\renewcommand{\small}      {\fontsize{9}{11}\selectfont}
+\renewcommand{\normalsize} {\fontsize{10}{12}\selectfont}
+\renewcommand{\large}      {\fontsize{12}{14}\selectfont}
+\renewcommand{\Large}      {\fontsize{14.4}{18}\selectfont}
+\normalsize
+
+% The guard lets the deck compile from a checkout without the backup file.
 \IfFileExists{body-backup.tex}{\input{body-backup}}{}
 
 \end{document}
