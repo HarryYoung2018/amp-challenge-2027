@@ -28,14 +28,19 @@ total variation 0.05 of the previous policy, with backtracking interpolation
 until it does. *Globally*, an updated component enters the sampling mixture with
 at most 1/20 of the total mass, and exactly one component is drawn per complete
 generation trajectory — so for whole-peptide distributions `P` and `Q`,
-`TV((1-a)P + aQ, P) = a <= 0.05` holds exactly, independent of any sampled probe.
-Re-drawing a component at each diffusion step would void that bound.
+`TV((1-a)P + aQ, P) = a * TV(Q, P) <= a <= 0.05` holds by construction,
+independent of any sampled probe. Re-drawing a component at each diffusion step
+would void that bound. The bound is *per accepted update, against the previous
+policy*; it does not bound cumulative drift from the original policy.
 
 We submit the **no-update frozen mixture** as the primary entry. In our own
 matched three-seed search comparison the updating variant did not beat the
-frozen control (0.878091 vs 0.879012 eligible paid top-100 mean), and a tuned
-genetic algorithm beat both (0.883499). We therefore ship the simpler policy
-rather than selecting the nominally higher single-seed number after the fact.
+frozen control (0.878091 vs 0.879012 eligible paid top-100 mean), and a
+fixed-default genetic-algorithm baseline beat both (0.883499). We therefore ship
+the simpler policy rather than selecting the nominally higher single-seed number
+after the fact. The per-seed comparison artifacts are written to the development
+cluster scratch path and are not part of this repository; the shipped campaign
+log covers the no-update control run only.
 The total-variation updating run is published beside it for completeness.
 
 All reported activity values are **internal model predictions**, not measured
@@ -155,7 +160,7 @@ byte for byte, verified by SHA-256 in `MANIFEST.json`.
 A CUDA GPU is used by default. `--device cpu` is supported, but cross-device
 byte identity is not asserted.
 
-The 2.5 GB weight bundle for the updating run's 641-component mixture and its
+The 2.5 GB weight bundle for the updating run's 640-component mixture and its
 63 adaptive update records are attached to release `v1.0.0` rather than tracked
 in Git; the primary entry needs none of it.
 
@@ -167,10 +172,21 @@ in Git; the primary entry needs none of it.
   ROC-AUC 0.6751 / AP 0.8261; descriptor baseline 0.1966 / 0.5807 / 0.6843 /
   0.8185). It is ahead on average precision and behind on the other three.
   Treat it as a usable ranking surrogate, not a validated oracle.
-- The measured data do not cover all seven reward targets equally, and contain
-  no *Acinetobacter baumannii* context.
+- The measured data do not cover all seven reward targets equally. Counts per
+  target are 974 (*E. coli*), 848 (*S. aureus*), 494 (*P. aeruginosa*), 93
+  (*E. faecalis*), 73 (*K. pneumoniae*), 5 (*E. faecium*) and 5
+  (*A. baumannii*). Grouped out-of-fold, three targets carry no usable signal
+  (*E. faecalis* ROC-AUC 0.304, *A. baumannii* 0.500, *E. faecium* 0.000), so
+  they contribute close to a constant to the seven-target mean.
 - The whole-output 5% bound applies to the sampling **policy mixture**, not to
-  the post-hoc filtered and ranked 50,000-member library.
-- The submitted library's peptide lengths span only 27-29 residues. This is
-  within the 8-50 requirement but is a narrow band, reflecting the length
-  distribution the search converged to.
+  the post-hoc filtered and ranked 50,000-member library. It is a per-update
+  bound against the previous policy, not a cumulative one: after 63 accepted
+  updates the original component retains `(19/20)^63 = 3.9%` of the mass. For
+  the shipped no-update entry every mixture holds a single component of weight
+  1, so the global bound is vacuous there and constrains the updating variant
+  only.
+- The submitted library's peptide lengths take only **two** values: 27 (15,843
+  sequences) and 29 (34,157). No sequence has length 28. This is within the 8-50
+  requirement but is a narrow band. It reflects the length distribution the
+  search converged to, which generation then inherits, because a child always
+  takes its parent's length.
