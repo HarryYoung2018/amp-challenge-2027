@@ -1,15 +1,13 @@
 % ============================================================================
 %  SPEAKER NOTES  --  AMP Challenge 2027 panel talk, team Les Go
 %  NeurIPS Sydney, Sat 12 Dec 2026, 08:00-10:15 AEDT, room C4.3.
-%  Slot: 18 minutes = 15 presentation + 3 questions.
 %
-%  A standalone document. It is NOT part of amp-challenge-talk.tex and it does
-%  not change the deck. Compile it on its own:
-%      latexmk -pdf speaker-notes.tex
-%  In Overleaf: right-click this file -> "Set as main document", compile, then
-%  set amp-challenge-talk.tex back when you want the slides again.
+%  Standalone: not part of amp-challenge-talk.tex.  latexmk -pdf speaker-notes
 %
-%  Deliberately plain article class, so it prints cleanly in black and white.
+%  PACE. The "Say" text is 1,200 words. At 95 words a minute -- loud, clear,
+%  with pauses -- that is about 12:40 of speech and 13:10 on the clock, inside
+%  a 15-minute slot with slack. Do not add words. If you want to say more,
+%  say it slower.
 % ============================================================================
 \documentclass[11pt,a4paper]{article}
 
@@ -31,444 +29,300 @@
 
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.45em}
-\titlespacing*{\section}{0pt}{1.4em}{0.5em}
+\titlespacing*{\section}{0pt}{1.2em}{0.4em}
 
 % \slide{number}{title}{budget}{cumulative}
 \newcommand{\slide}[4]{%
-  \bigskip
+  \medskip
   \noindent\rule{\textwidth}{0.4pt}\par
   \textbf{\large #1.\quad #2}\hfill
   \textcolor{muted}{#3\quad(by #4)}\par
-  \vspace{0.3em}}
+  \vspace{0.2em}}
 
 \newcommand{\say}[1]{\textcolor{accent}{\textbf{Say.}}\ \emph{#1}\par}
-\newcommand{\more}[1]{\textbf{Room to expand.}\ #1\par}
 \newcommand{\ready}[1]{\textbf{Have ready.}\ #1\par}
 \newcommand{\dont}[1]{\textcolor{warn}{\textbf{Careful.}}\ #1\par}
 
 \begin{document}
 
 \begin{center}
-  {\LARGE\bfseries Speaker notes}\\[0.5em]
-  {\large Evolutionary diffusion under a distribution-distance budget}\\[0.3em]
-  Team Les Go --- AMP Challenge 2027, NeurIPS 2026 Competition Track\\[0.3em]
-  \textcolor{muted}{Sat 12 Dec 2026, 08:00--10:15 AEDT, room C4.3}
+  {\LARGE\bfseries Speaker notes}\\[0.4em]
+  {\large Evolutionary diffusion under a distribution-distance budget}\\[0.2em]
+  Team Les Go --- AMP Challenge 2027, NeurIPS 2026 Competition Track\\[0.2em]
+  \textcolor{muted}{Sat 12 Dec 2026, 08:00--10:15 AEDT, room C4.3 ---
+  18 min = 15 presentation + 3 questions}
 \end{center}
 
-\section*{Before you start}
+\textbf{On the day.} The session is recorded and streamed, so stay near the
+microphone and repeat every question before answering it. The organisers
+require five things, on slides \textbf{2} (objectives and category),
+\textbf{5} (generative model), \textbf{6} (generation and selection),
+\textbf{8} (top-100 ranking) and \textbf{9} (data and filters) --- do not skip
+any of the five, even running late.
 
-\textbf{Slot:} 18 minutes --- \textbf{15 presentation, 3 questions.}
-\textbf{Deck:} 13 slides. The plan below spends \textbf{14:25}, leaving
-about half a minute of slack. Talks run over, so plan to land early.
+\textbf{Checkpoints.} Off slide 7 by \textbf{7:00}. On slide 11 by
+\textbf{10:45}.
 
-\textbf{You present from your own laptop.} Bring the USB-C and HDMI adapters,
-and a copy of the PDF on the laptop itself, not only in Overleaf. SlidesLive
-records and live-streams the session, so stay near the microphone and repeat
-every question before you answer it.
+\textbf{Running long?} Compress slide 10 to the two caveats, then cut slide 8
+for one sentence: ``the top 100 is ranked on a 50/25/25 cycle with a diversity
+penalty and a hard novelty gate.'' \textbf{Never cut 9 or 11.}
 
-The organisers asked every team to cover five things. They are on slides
-\textbf{5} (generative model), \textbf{6} (how the 50,000 were generated and
-selected), \textbf{8} (top-100 selection and ranking), \textbf{9} (data,
-databases and filters) and \textbf{2} (team objectives and category). Do not
-skip any of those five, even if you are running late.
+\textbf{Running short?} Do not pad --- pull up a backup slide. In order:
+\textbf{the reward model target by target} (turns slide 3 into a
+demonstration: \emph{E.~coli} 0.779, \emph{A.~baumannii} 0.500,
+\emph{E.~faecium} 0.000); \textbf{where we use uncertainty};
+\textbf{Stage A}; \textbf{Stage B}. About ninety seconds each. Learn their
+slide numbers before you present.
 
-\textbf{If everything goes wrong and you land only three things:}
-\begin{enumerate}[nosep,leftmargin=1.4em]
-  \item The scoring function was hidden, so everyone optimised a proxy they
-        could not check.
-  \item Ours was measurably weak --- so we capped how far it could move the
-        generator, rather than optimising harder.
-  \item We tested that cap, it did not help, a plain genetic algorithm beat
-        it, and we shipped the thing we had committed to anyway.
-\end{enumerate}
-
-\begin{center}
-\begin{tabular}{clrr}
-\toprule
-\# & Slide & Budget & Cumulative \\
-\midrule
-1  & Title                          & 0:20 & 0:20 \\
-2  & What we were aiming at         & 0:55 & 1:15 \\
-3  & The task, and the twist        & 1:05 & 2:20 \\
-4  & Thesis (dark slide)            & 0:20 & 2:40 \\
-5  & The generative model           & 1:25 & 4:05 \\
-6  & How the 50,000 were made       & 1:40 & 5:45 \\
-7  & The update budget              & 1:55 & 7:40 \\
-8  & Choosing and ranking the top 100 & 1:30 & 9:10 \\
-9  & Data, and what we refused      & 1:20 & 10:30 \\
-10 & What we shipped                & 1:15 & 11:45 \\
-11 & A plain genetic algorithm beat us & 1:20 & 13:05 \\
-12 & Takeaways                      & 1:00 & 14:05 \\
-13 & Thank you                      & 0:20 & 14:25 \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\textbf{Checkpoints.} Two only. Be on slide 7 by 5:45 and off it by 7:45.
-Be on slide 11 by 11:45. Slide 7 is the contribution and the slide most
-likely to eat your slack.
-
-\textbf{Running long?} In order: drop the expansions; then compress slide 10
-to the two caveats alone; then cut slide 8 and say one sentence instead
-(``the top 100 is ranked on a 50/25/25 cycle with a diversity penalty and a
-hard novelty gate''). \textbf{Never cut slides 9 or 11} --- 9 is required by
-the organisers, 11 is the most credible part of the talk.
-
-\textbf{Running short?} Do not pad. Pull up a backup slide instead; the next
-section says which.
-
-\section*{If you finish early: four backup slides worth pulling up}
-
-Each one buys about ninety seconds. Reach for them in this order.
-
-\begin{enumerate}[leftmargin=1.5em]
-  \item \textbf{The reward model, target by target.} The strongest of the
-        four --- it turns slide 3's claim into a demonstration. Name three
-        numbers and stop: \emph{E.~coli} 0.779, real signal;
-        \emph{A.~baumannii} 0.500, a coin flip; \emph{E.~faecium} 0.000 on
-        five assay rows, nothing at all. ``Three of seven targets contribute
-        close to a constant, so the top-100 mean is partly a flat floor.''
-  \item \textbf{Where we do and do not use uncertainty.} The most
-        interesting idea in the talk. Ten models sharing an architecture, a
-        recipe and overlapping folds of the same 698 peptides have correlated
-        errors --- their disagreement measures initialisation noise, and
-        would be smallest exactly where it should be largest.
-  \item \textbf{Stage A, the evolutionary remasking search.} For an audience
-        that wants the algorithm: Bayesian linear model on 353 features,
-        Thompson sampling, remask where the model is least sure, let the
-        diffusion model refill.
-  \item \textbf{Stage B.} The mechanism behind both of slide 10's caveats. A
-        child inherits its parent's length, so Stage A's hundred parents
-        froze the whole library at 27 or 29 residues.
-\end{enumerate}
-
-\textbf{Learn the backup slide numbers before you present.} Know where the
-first of these four sits, so you can jump to it without searching.
-
-\newpage
 \section*{Slide by slide}
 
-\slide{1}{Title}{0:20}{0:20}
-\say{Hi everyone, I'm Harry, and this is joint work with Arsalaan. I'll
-cover our generative model, how we made the fifty thousand and picked the
-hundred, what we trained on, and what we were aiming at --- and then the one
-result that did not go our way.}
-\dont{Do not read the title off the slide. Twenty seconds, then move.}
+\slide{1}{Title}{0:25}{0:25}
+\say{Hi everyone, I'm Harry, and this is joint work with Arsalaan. I'll cover
+our generative model, how we made the fifty thousand, how we picked the
+hundred, and one result that did not go our way.}
+\dont{Do not read the title off the slide.}
 
-\slide{2}{What we were aiming at}{0:55}{1:15}
-\say{First, what we were going for. We aimed at the broad-spectrum category,
-and we built that into the ranking rather than just claiming it: a fixed
-share of our top hundred is led by Gram-positive activity, a fixed share by
-Gram-negative, and the rest by the broad average. What we did not aim at is
-MDR and selectivity --- our reward model has no MDR-specific endpoint and no
-haemolysis endpoint, so we would be guessing, and we would rather say that
-than imply coverage we do not have. We also went for the full track: public
-repository, MIT licence, one command, fixed seed, byte-identical output. And
-one fact shaped every ranking decision we made --- the experimental phase
-draws twenty-five of our hundred uniformly at random. So the whole list has
-to be good, not just the top of it.}
-\ready{If asked which categories exist: broad-spectrum, Gram-positive,
-Gram-negative, MDR and selectivity.}
-\dont{If the organisers use different names for the categories on the day,
-use theirs, not ours. The substance is unchanged.}
+\slide{2}{What we were aiming at}{0:50}{1:15}
+\say{We aimed at the broad-spectrum category, and we built that into the
+ranking: a fixed share of our hundred is led by Gram-positive activity, a
+fixed share by Gram-negative. Not MDR and not selectivity --- we have no MDR
+endpoint and no haemolysis endpoint, so we would be guessing. And one fact
+shaped every ranking choice we made: the experimental phase draws twenty-five
+of our hundred at random, so the whole list has to be good.}
+\ready{Categories: broad-spectrum, Gram-positive, Gram-negative, MDR,
+selectivity.}
+\dont{If the organisers use different category names on the day, use theirs.}
 
-\slide{3}{The task, and the twist}{1:05}{2:20}
-\say{The task was fifty thousand peptides plus a ranked top hundred, scored
-on realism, predicted activity and diversity. And the decision that
-shaped everything else for us: the exact weights were withheld until Phase 1
-closed, on purpose, so that nobody could optimise against the ranking
-function directly. So every team optimised a proxy of its own making, with
-no way to check it. Ours was a reward model, and honestly, it is not very
-good. These numbers are graded out of fold --- every peptide scored by a
-model that never saw it, with folds grouped so that homologous sequences and
-same-study measurements never land on both sides of a split. The bottom row
-is twelve hand-computed properties fed into a logistic regression, which is
-about the simplest thing you could build. It beats us on Brier and on
-ROC-AUC. We are ahead on average precision, which is the one that matters
-for ranking the top of a list --- and ranking is all we ever ask of this
-model. But we are opening on our weakest number.}
-\more{The folds are grouped by sequence homology at eighty percent identity
-and by source study, so no peptide and no lab appears on both sides. Split
-randomly over assay rows and we would have much prettier numbers that mean
-nothing.}
-\ready{2,492 assay contexts, 952 peptides, 7 targets.}
-\dont{Do not apologise for the table. You open with your weakest number on
-purpose; the organisers have your repository and can check it.}
+\slide{3}{The scoring function was hidden}{0:55}{2:10}
+\say{Fifty thousand peptides plus a ranked hundred, scored on realism,
+predicted activity and diversity. The weights were withheld until Phase~1
+closed, so nobody could optimise the ranking function directly. Every team
+optimised a proxy of its own making, with no way to check it. Ours is a
+reward model, and it is not very good. Graded out of fold, twelve
+hand-computed properties in a logistic regression beat it on two of three
+columns. We win average precision, which is the one that matters for ranking.}
+\ready{Folds are grouped by homology at 80\% identity and by source study, so
+no peptide and no lab sits on both sides of a split. Split randomly over
+assay rows and the numbers get much prettier and mean nothing. Reward
+training: 2,492 assay contexts, 952 peptides, 7 targets.}
+\dont{Do not apologise for the table and do not announce that you are being
+brave. State the numbers and move.}
 
-\slide{4}{Thesis (dark slide)}{0:20}{2:40}
-\say{Which led us to this. If our only guide is a surrogate we cannot check,
-then the question is not how hard can we optimise it --- it is how far
-should it be allowed to move us.}
-\dont{Do not explain the thesis. The next four slides explain it. Pause,
-then move on.}
+\slide{4}{Thesis (dark slide)}{0:20}{2:30}
+\say{Which led us here. Our reward model is weak and we cannot check it. So
+we capped how far it was allowed to move the generator.}
+\dont{Do not explain it. The next three slides are the explanation. Pause,
+then move.}
 
-\slide{5}{The generative model}{1:25}{4:05}
-\say{So, the generative model. Ten masked discrete-diffusion models over the
-twenty canonical amino acids. The noising process is absorbing-mask: we hide
-residues behind a mask token at one of sixty-four levels, and the denoiser
-predicts the clean residue back, not the noise. Each model is small on
-purpose --- six layers, width one hundred and twenty-eight, about one million
-parameters --- and all ten are trained on the same six hundred and
-ninety-eight public peptides. The ten differ in data, not only in seed: each
-one trains on a different three of five homology-grouped folds, and there are
-exactly ten ways to choose three of five. And the detail that matters for
-the next slide is at the bottom: masking is also our mutation operator. We
-blank a few positions and let the model refill them, so every proposal we
-ever consider is a sequence the model already finds plausible.}
-\more{Cross-entropy on masked positions only, cosine schedule with
-sixty-four levels, inputs are token, position, length and noise-level
-embeddings summed, output weights tied to the residue embeddings.}
-\ready{1,015,572 parameters per model. No validation split and no early
-stopping --- say so plainly if asked.}
+\slide{5}{The generative model}{1:15}{3:45}
+\say{Ten masked discrete-diffusion models over the twenty amino acids. The
+noising is absorbing-mask: we hide residues behind a mask token at one of
+sixty-four levels, and the denoiser predicts the clean residue back, not the
+noise. Each model is small on purpose --- six layers, width one twenty-eight,
+about a million parameters --- and all ten train on the same six hundred and
+ninety-eight public peptides. They differ in data, not only in seed: each
+sees a different three of five homology-grouped folds. And the detail that
+matters next: masking is also our mutation operator. We blank a few positions
+and let the model refill them, so every proposal is a sequence the model
+already finds plausible.}
+\ready{Ten models because there are exactly ten ways to choose 3 of 5 folds.
+1,015,572 parameters each. Cross-entropy on masked positions only, cosine
+schedule, output weights tied to the residue embeddings. No validation split
+and no early stopping --- say so plainly if asked.}
 
-\slide{6}{How the 50,000 were made}{1:40}{5:45}
-\say{Here is how the fifty thousand were actually produced. Stage A is where
-we spend the expensive budget. Every candidate we score costs an oracle call
-to our reward ensemble, and we allowed ourselves one thousand five hundred
-and thirty-six of them --- twenty-three minutes of search --- and what it buys
-is a hundred good anchor points, which we call the paid parents. Stage B is
-free. For each of the fifty thousand we draw one of the ten models and one of
-the hundred parents and generate. Half the library starts from a full mask;
-the other half remasks five sites of a parent. Nothing in Stage B is scored.
+\slide{6}{How the 50,000 were made}{1:25}{5:10}
+\say{Stage~A is where we spend the expensive budget. Every candidate we score
+costs an oracle call to the reward ensemble, and we allowed ourselves one
+thousand five hundred and thirty-six --- twenty-three minutes of search. What
+that buys is a hundred good anchor points, which we call the paid parents.
+Stage~B is free. For each of the fifty thousand we draw one of the ten models
+and one of the hundred parents and generate. Half the library starts from a
+full mask, half remasks five sites of a parent. Nothing in Stage~B is scored.
 Then the whole library goes through selection to produce the ranked hundred.
-Why split it this way: searching costs an oracle call per candidate, and
-sampling costs nothing but compute, so you spend the expensive budget
-locating good regions and then populate those regions cheaply.}
-\more{Stage A uses four mutation operators --- one site, a quarter, a half,
-full regeneration --- over forty Thompson-sampled lineages, sixty-four rounds
-of sixteen scored evaluations.}
-\ready{Only full regeneration can change length. In Stage B a remasked child
-always inherits its parent's length --- that is the mechanism behind the
-length caveat on slide 10.}
-\dont{Be explicit that Stage B is not a search. People assume it is.}
+Searching costs an oracle call per candidate and sampling costs nothing but
+compute, so we spend the paid budget locating good regions and then populate
+them cheaply.}
+\ready{Stage~A: four mutation operators --- one site, a quarter, a half, full
+regeneration --- over forty Thompson-sampled lineages, sixty-four rounds of
+sixteen scored evaluations. Only full regeneration can change length; in
+Stage~B a remasked child always inherits its parent's length, which is the
+mechanism behind slide 10's caveats.}
+\dont{Be explicit that Stage~B is not a search. People assume it is.}
 
-\slide{7}{The update budget}{1:55}{7:40}
-\say{Now the part we actually built. If you let a weak surrogate update your
-generator, you want a limit on how far one update can move it. So any change
-to a sampling policy has to pass two independent limits. The local one
-constrains the conditional distribution: we take sixty-four reward-blind
-anchor peptides per model, noise them to a random level, and look at the
-predicted distribution over the twenty amino acids at the first masked
-position. If the total variation distance between the new policy and the old
-one exceeds five percent anywhere, we halve the parameter step and try again.
-All ten models have to pass together. The global one constrains the whole
-peptide. An updated component only ever enters the sampling mixture with
-one-twentieth of the mass, and --- this is the part that makes it work --- we
-draw exactly one component per complete generation trajectory. That gives you
-an identity, not an estimate: the total variation between the new mixture and
-the old policy is alpha times the distance between them, so at most alpha.
-Exact rational weights, no sampled probe involved. And the caveat, which I
-want to say before anyone asks: the local probe is finite and in-sample, so
-it is a heuristic brake. The global bound is airtight, but it is per update,
-against the previous policy --- it does not bound cumulative drift.}
-\more{Re-drawing a component at every diffusion step would mix policies
-within a single sequence and void the equality. That one design choice is
-what makes the bound exact.}
-\ready{After sixty-three accepted updates the original component retains
-nineteen-twentieths to the sixty-third, which is three point nine percent of
-the mass. Our own code records
-\texttt{global\_five\_percent\_constraint\_proven = False} for exactly that
+\slide{7}{The update budget}{1:45}{6:55}
+\say{Now the part we built. Any change to a sampling policy has to pass two
+independent limits. The local one
+constrains the conditional: we take sixty-four reward-blind anchor peptides
+per model, noise them to a random level, and compare the predicted
+distributions. If total variation between the new
+policy and the old exceeds five percent anywhere, we halve the step and try
+again --- and all ten models have to pass together. The global one constrains
+the whole peptide. An updated component enters the mixture with one-twentieth
+of the mass, and we draw exactly one component per generation trajectory.
+That gives an identity rather than an estimate: the distance is alpha times
+the distance between the two policies, so at most alpha. And the caveat,
+before anyone asks --- the local probe is in-sample, so it is a heuristic
+brake, and the global bound is exact but per update, so it does not bound
+cumulative drift.}
+\ready{Re-drawing a component at every diffusion step would mix policies
+within one sequence and void the equality --- that choice is what makes the
+bound exact. After sixty-three accepted updates the original component
+retains $(19/20)^{63}$, three point nine percent of the mass; our own code
+records \texttt{global\_five\_percent\_constraint\_proven = False} for that
 reason.}
-\dont{This is the slide that eats your slack. If you are past 7:45, stop
-expanding and move to slide 8.}
+\dont{This slide eats your slack. Past 7:00, stop and move to slide 8.}
 
-\slide{8}{Choosing and ranking the top 100}{1:30}{9:10}
-\say{Selecting the hundred. From the seven per-target probabilities we
-compute three utilities: a broad average, a Gram-positive average and a
-Gram-negative average. Then we assign ranks by cycling through the
-objectives --- broad, Gram-positive, broad, Gram-negative --- so the list is
-fifty, twenty-five, twenty-five all the way down, not just at the top. That
-is deliberate, and it goes back to the random draw: twenty-five of our
-hundred get picked uniformly, so a strong head would not help us. At every
-rank we subtract a diversity penalty --- a tenth of the cosine similarity to
-the closest peptide we have already picked, on normalised ESM-2 embeddings ---
-which stops the portfolio collapsing into one motif family. And there is a
-hard gate: any candidate above eighty percent indel similarity to any of the
-thirty-nine thousand reference peptides is removed from the pool for good.
-In the hundred we shipped, the highest similarity to any reference is
-sixty-five percent, against a cap of eighty.}
-\more{Every selection decision ships in \texttt{top\_metadata.json}: rank,
-which objective selected it, all seven probabilities, the penalised utility
-at selection time, and the maximum reference similarity.}
-\ready{Gram-positive is three targets, Gram-negative is four.}
+\slide{8}{Choosing and ranking the top 100}{1:15}{8:10}
+\say{From the seven per-target probabilities we compute three utilities: a
+broad average, a Gram-positive average and a Gram-negative average. Then we
+assign ranks by cycling the objectives --- broad, Gram-positive, broad,
+Gram-negative --- so the list is fifty, twenty-five, twenty-five all the way
+down. That goes back to the random draw: twenty-five of our hundred get
+picked uniformly, so a strong head would not help us. At every rank we
+subtract a tenth of the cosine similarity to the closest peptide already
+picked, which stops the portfolio collapsing into one motif family. And there
+is a hard gate: anything above eighty percent similarity to any reference
+peptide leaves the pool for good. In the hundred we shipped, the highest is
+sixty-five.}
+\ready{Cosine similarity on L2-normalised ESM-2 embeddings. Gram-positive is
+3 targets, Gram-negative is 4. Every selection decision ships in
+\texttt{top\_metadata.json}: rank, selecting objective, all seven
+probabilities, penalised utility at selection time, max reference similarity.}
 
-\slide{9}{Data, and what we refused}{1:20}{10:30}
-\say{What we trained on. Three sources, all openly licensed and all pinned
-by SHA-256: the starter kit's experimental MIC table, the DRAMP~2.0 deposit,
-and a frozen ESM-2 encoder we never fine-tune. The reward ensemble is fit on
-two thousand four hundred and ninety-two assay contexts over nine hundred and
-fifty-two peptides across seven targets; the generators are trained on six
-hundred and ninety-eight peptides. On the right is what we refused. DBAASP,
-HydrAMP, GRAMPA, dbAMP, APD3, AMP Scanner --- we downloaded and audited them,
-and then rejected them for training, because their redistribution terms are
-ambiguous. They are pinned in our config as \texttt{review\_required}, and
-data preparation fails if someone flips that flag without a written decision.
-And the organisers' reference file is used only for novelty and compliance
-checks --- never as training data. Filters, briefly: canonical residues only,
-length eight to fifty, modified and cyclised peptides quarantined rather than
-coerced, right-censored MICs preserved rather than rewritten, and grouped
-folds throughout. One thing worth stating plainly: there was no manual
-curation. Nobody hand-picked a peptide in the library or in the hundred. The
-only human decisions in this pipeline were which data sources to admit.}
-\ready{Sixteen of seventeen pinned artifacts are marked
-\texttt{review\_required}. Normalised training projections ship by value in
-the repository, so the disclosure is checkable rather than asserted.}
+\slide{9}{Data, and what we refused}{1:10}{9:20}
+\say{Three training sources, all openly licensed and pinned by SHA-256: the
+starter kit's MIC table, the DRAMP~2.0 deposit, and a frozen ESM-2 encoder we
+never fine-tune. The reward ensemble is fit on two thousand four hundred and
+ninety-two assay contexts; the generators on six hundred and ninety-eight
+peptides. On the right is what we refused. DBAASP, HydrAMP, GRAMPA, dbAMP,
+APD3, AMP Scanner --- we downloaded and audited them, then rejected them for
+training, because their redistribution terms are ambiguous. The organisers'
+reference file is used only for novelty checks, never as training data. And
+there was no manual curation: nobody hand-picked a peptide.}
+\ready{Filters: canonical residues only, length 8--50, modified and cyclised
+peptides quarantined rather than coerced, right-censored MICs preserved,
+grouped folds throughout. Sixteen of seventeen pinned artifacts are marked
+\texttt{review\_required} and data preparation fails if that flag is flipped
+without a written decision.}
 \dont{Do not rush this slide --- the organisers asked for it explicitly.}
 
-\slide{10}{What we shipped}{1:15}{11:45}
-\say{What we shipped, and what is wrong with it. The audit is clean: fifty
-thousand unique sequences, a hundred unique in the top list, no exact matches
-to the reference set, zero issues against all thirty-nine thousand reference
-records, re-verified from a fresh clone. Top-hundred mean predicted activity
-is about point eight eight. And two caveats. First, the
-lengths take exactly two values --- twenty-seven and twenty-nine. There is
-nothing at twenty-eight. That is legal under the eight-to-fifty rule but it
-is narrow, and it is not explained by the training corpus. Second, half the
-library sits within five substitutions of one of the hundred parents. So the
-library is wide in count and narrower in origin. Both of those come from the
-same mechanism: a remasked child inherits its parent's length, so Stage A's
-hundred parents froze the distribution and Stage B inherited it.}
-\ready{Only 30 of the 698 training peptides are 27--29 residues, so the
-corpus does not explain it. 493/493 checksums pass. Whole method: 1,536
-oracle calls, 23 minutes, ten one-million-parameter models --- no cluster, by
-design.}
-\dont{Say both caveats before anyone finds them. It costs nothing and it
-buys credibility for the next slide.}
+\slide{10}{What we shipped}{1:15}{10:35}
+\say{The audit is clean: fifty thousand unique sequences, a hundred unique in
+the top list, no exact matches to the reference set, zero issues, re-verified
+from a fresh clone. Top-hundred mean predicted activity is point eight eight.
+And two caveats. First, the lengths take exactly two values, twenty-seven and
+twenty-nine --- nothing at twenty-eight. That is legal under the eight-to-fifty
+rule but it is narrow, and the training corpus does not explain it. Second,
+half the library sits within five substitutions of one of the hundred
+parents. Both come from the same mechanism: a remasked child inherits its
+parent's length, so Stage~A's parents froze the distribution and Stage~B
+inherited it.}
+\ready{Only 30 of the 698 training peptides are 27--29 residues. 493/493
+checksums pass. Whole method: 1,536 oracle calls, 23 minutes, ten
+one-million-parameter models, no cluster.}
+\dont{Say both caveats before anyone finds them.}
 
-\slide{11}{A plain genetic algorithm beat us}{1:20}{13:05}
-\say{And now the result that did not go our way. We ran a matched comparison
-of the search and changed exactly one thing: whether policy updates were
-admitted at all. Top row is the frozen mixture with no updates. Middle row is
-the total-variation updating run --- the machinery we actually built --- and
-it did not beat doing nothing. And the bottom row is a plain genetic
-algorithm on fixed defaults, with no diffusion model in the loop anywhere,
-and it beat both. The numbers are close, but the ordering is the wrong way
-round for us. We had committed to the frozen mixture in advance, before any
+\slide{11}{A plain genetic algorithm beat us}{1:10}{11:45}
+\say{Now the result that did not go our way. We ran a matched comparison and
+changed exactly one thing: whether policy updates were admitted. Top row is
+the frozen mixture with no updates. Middle row is the total-variation
+updating run --- the machinery we built --- and it did not beat doing nothing.
+Bottom row is a plain genetic algorithm on fixed defaults, with no diffusion
+model anywhere, and it beat both. The numbers are close, but the ordering is
+the wrong way round for us. We had committed to the frozen mixture before any
 of this was run. The better number arrived afterwards. We shipped the
-commitment, and published the updating run beside it, including all
-sixty-three updates it accepted.}
-\more{Let me be precise about what this is and is not. One proxy metric, one
-seed, our own reward model --- not a claim that genetic algorithms beat
-diffusion models in general. What it does establish is that our update
-machinery did not earn its complexity. We would much rather say that here
-than have somebody find it later.}
-\ready{The metric is mean predicted activity over the hundred
-highest-scoring search-time candidates that also pass the novelty gate.
-Nobody tuned the genetic algorithm --- it ran on fixed defaults, which
-arguably makes the result worse for us, not better.}
-\dont{Do not soften this slide. Do not cut it. It is the most credible part
-of the talk.}
+commitment, and published the updating run beside it.}
+\ready{One proxy metric, one seed, our own reward model --- not a claim that
+genetic algorithms beat diffusion models in general. The metric is mean
+predicted activity over the hundred highest-scoring search-time candidates
+that pass the novelty gate. Nobody tuned the GA; it ran on fixed defaults.}
+\dont{Do not soften this slide. Do not cut it.}
 
-\slide{12}{Takeaways}{1:00}{14:05}
-\say{Three things to take away. First, the binding constraint was our
-surrogate. Three of our seven targets carry almost no out-of-fold signal, so
-searching harder would only have found better-looking guesses, and we chose
-not to. Second, and this is the one I care
-about most: a bound on drift is not an acquisition function. It never tells
-you where to look. We do use uncertainty, through Thompson sampling from a
-posterior --- what we refused to do was read uncertainty off disagreement
-between ten models trained on the same peptides. Third, pre-committing beats
-post-selecting --- decide what you will ship before you can see which choice
-flatters you. And the honest ending is that we do not yet know whether any of
-this works. The experimental phase will tell us.}
-\more{Our ten models share an architecture, a recipe and overlapping folds of
-the same six hundred and ninety-eight peptides, so their errors are
-correlated. Their disagreement measures initialisation noise far more than
-ignorance, and it would be smallest exactly where it should be largest --- out
-where no training peptide lives. Our configuration records that spread as
-diagnostic, not uncertainty, and sets the exploration weight to zero on
-purpose.}
-\ready{If point 2 lands and they want more, pull up the uncertainty backup
-slide.}
+\slide{12}{Takeaways}{1:00}{12:45}
+\say{Three things. First, the binding constraint was our surrogate. Three of
+our seven targets carry almost no out-of-fold signal, so searching harder
+would only have found better-looking guesses. Second, and this is the one I
+care about most: a bound on drift is not an acquisition function. It never
+tells you where to look. Third, pre-committing beats post-selecting ---
+decide what you will ship before you can see which choice flatters you. And
+we do not yet know whether any of this works. The experimental phase will
+tell us.}
+\ready{We do use uncertainty, through Thompson sampling from a posterior.
+What we refused was to read it off disagreement between ten models trained on
+the same peptides: they share an architecture, a recipe and overlapping
+folds, so their spread measures initialisation noise and would be smallest
+exactly where it should be largest. Our config records it as diagnostic, not
+uncertainty, and sets the exploration weight to zero. If point 2 lands, pull
+up the uncertainty backup slide.}
 
-\slide{13}{Thank you}{0:20}{14:25}
-\say{To wrap up: everything in this talk is public and reproducible --- code,
-weights, both libraries and the full training-data disclosure. It is MIT
-licensed, and \texttt{uv run generate} rebuilds the submission byte for byte.
-We are also both looking for PhD positions. Thank you.}
-\dont{Leave this slide up through questions. The URL and your contact details
-stay on screen.}
+\slide{13}{Thank you}{0:25}{13:10}
+\say{Everything in this talk is public and reproducible --- code, weights, both
+libraries and the full data disclosure. One command rebuilds the submission
+byte for byte. We are both looking for PhD positions. Thank you.}
+\dont{Leave this slide up through questions.}
 
 \newpage
 \section*{Questions you should expect}
 
-\textbf{``Your bound doesn't apply to the library you submitted. What does it
-actually buy you?''}\\
-Correct, and worse than that --- for the shipped no-update entry every mixture
-holds a single component of weight one, so the global bound is \emph{vacuous}
-on what we submitted. It constrains the updating variant, which we published
-alongside. What it bought us is the discipline: we built the adaptation
-machinery with a cap, measured it, found it did not help, and shipped frozen.
-\emph{Backup: limitations.}
+\textbf{``Your bound doesn't apply to the library you submitted.''}\\
+Correct, and worse --- for the shipped no-update entry every mixture holds one
+component of weight one, so the bound is \emph{vacuous} on what we submitted.
+It constrains the updating variant, which we published alongside. What it
+bought us was the discipline: build the machinery with a cap, measure it,
+find it does not help, ship frozen. \emph{Backup: limitations.}
 
 \textbf{``Your local probe is in-sample. Isn't that circular?''}\\
-Yes, and we label it as one. It is a heuristic brake, not a guarantee. The
-global mixture bound is the airtight half; the local probe is the half that
-merely helps. \emph{Backup: the local probe.}
+Yes, and we label it as one --- a heuristic brake, not a guarantee. The global
+mixture bound is the airtight half. \emph{Backup: the local probe.}
 
 \textbf{``Why total variation and not KL?''}\\
-Because the mixture identity is \emph{exact} in TV:
-$\tv((1-\alpha)P + \alpha Q, P) = \alpha\,\tv(Q,P)$. KL gives only a convexity
-inequality for mixtures and is unbounded. We chose the distance that makes
-the argument exact.
+Because the mixture identity is exact in TV:
+$\tv((1-\alpha)P + \alpha Q, P) = \alpha\,\tv(Q,P)$. KL gives only a
+convexity inequality and is unbounded.
 
-\textbf{``A genetic algorithm beat you. Why present the diffusion method?''}\\
-Because the finding is the point. It is one engineering comparison on our own
-proxy metric, not a method ranking --- and the GA gives you no distributional
-control at all, which is the thing this talk is about. But we are not going
-to pretend it did not happen.
+\textbf{``A GA beat you. Why present the diffusion method?''}\\
+Because the finding is the point. One engineering comparison on our own proxy
+metric, not a method ranking --- and a GA gives you no distributional control,
+which is what this talk is about.
 
 \textbf{``Only two lengths? That must hurt your diversity scores.''}\\
-Probably, on coverage and distributional metrics. It emerged during Stage A
-and Stage B inherited it, because a child always takes its parent's length.
-We did not design it and we do not defend it. \emph{Backup: Stage B, and what
-the 50,000 look like.}
+Probably, on coverage metrics. It emerged in Stage~A and Stage~B inherited
+it, because a child takes its parent's length. We did not design it and we do
+not defend it. \emph{Backup: Stage~B, and what the 50,000 look like.}
 
 \textbf{``Your reward model loses to logistic regression. Why use it?''}\\
-It wins on average precision, which is the metric that matters for ranking
-the top of a list, and ranking is all we ask of it. We treat it as a ranking
-surrogate, not an oracle --- which is the whole argument of the talk.
-\emph{Backup: the reward model, target by target.}
+It wins average precision, the metric that matters for ranking the top of a
+list, and ranking is all we ask of it. \emph{Backup: the reward model, target
+by target.}
 
 \textbf{``Did you train on the organisers' reference file?''}\\
-No. Never. It is used only for novelty and compliance checks. We also
-rejected DBAASP, HydrAMP splits, GRAMPA, dbAMP, APD3 and AMP Scanner for
-training because their redistribution terms are ambiguous --- sixteen of
-seventeen pinned artifacts are marked \texttt{review\_required}, and data
-preparation fails if that flag is flipped without a written decision.
-\emph{Backup: training data, and what we refused.}
+No. Novelty and compliance checks only. We also rejected DBAASP, HydrAMP,
+GRAMPA, dbAMP, APD3 and AMP Scanner for training over ambiguous
+redistribution terms. \emph{Backup: training data, and what we refused.}
 
 \textbf{``Why ten generators?''}\\
-There are exactly ten ways to choose 3 of 5 homology-grouped folds. Each
-model sees a different 60\% of the 698-peptide corpus. \emph{Backup: the
-generators.}
+Exactly ten ways to choose 3 of 5 homology-grouped folds; each model sees a
+different 60\% of the corpus. \emph{Backup: the generators.}
 
-\textbf{``Which award category were you targeting?''}\\
+\textbf{``Which award category?''}\\
 Broad-spectrum, with Gram-positive and Gram-negative represented by
-construction in the ranking --- 50/25/25 all the way down the list. Not MDR
-and not selectivity: we have no MDR-specific endpoint and no haemolysis
-endpoint, so we would be guessing.
+construction --- 50/25/25 all the way down. Not MDR and not selectivity: no
+MDR endpoint, no haemolysis endpoint.
 
 \textbf{``How much compute?''}\\
 1,536 oracle calls, 23 minutes of search, ten models of about one million
-parameters each. The competition explicitly wanted methods that run without
-a cluster.
+parameters. The competition wanted methods that run without a cluster.
 
 \textbf{``What happens in the experimental phase?''}\\
-Twenty-five of our hundred are drawn uniformly at random, synthesised under
-a single vendor workflow and assayed in one laboratory --- MIC and HC50
-across clinically relevant Gram-negative and Gram-positive strains, including
-MDR isolates. \emph{Backup: how the competition scores us.}
+Twenty-five of our hundred drawn uniformly at random, synthesised under one
+vendor workflow and assayed in one laboratory --- MIC and HC50 across
+clinically relevant strains, including MDR isolates. \emph{Backup: how the
+competition scores us.}
 
-\textbf{Two questions where the honest answer is ``I'd have to check.''}
-\begin{itemize}[nosep,leftmargin=1.4em]
-  \item The per-seed values behind the three numbers on slide 11. The
-        comparison artifacts live on our cluster scratch path, not in the
-        repository.
-  \item Anything about measured potency, haemolysis or MDR-specific
-        activity. We predict a binary per-target probability and nothing
-        else.
-\end{itemize}
+\textbf{Two answers that are ``I'd have to check.''} The per-seed values
+behind slide 11 (the artifacts are on cluster scratch, not in the
+repository); and anything about measured potency, haemolysis or MDR-specific
+activity (we predict a binary per-target probability and nothing else).
 
 \section*{Numbers at a glance}
 

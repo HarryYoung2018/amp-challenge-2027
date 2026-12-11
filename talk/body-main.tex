@@ -1,5 +1,5 @@
 % ============================================================================
-% MAIN TALK -- 12 content frames (slide 1 is \maketitle). Scripted at 14:25
+% MAIN TALK -- 12 content frames (slide 1 is \maketitle). Scripted at 13:10
 % for a 15-minute slot. The argument lives in speaker-notes.tex; the slides
 % carry only the claim and the numbers.
 %
@@ -20,10 +20,9 @@
 \begin{itemize}\spread
   \item \key{Broad-spectrum first}, with Gram-positive and Gram-negative
         held at a fixed share of the list.
-  \item \dn{Not MDR, not selectivity} --- our reward has no MDR-specific and
-        no haemolysis endpoint.
-  \item \key{Full track}: public repository, MIT, \texttt{uv run generate},
-        fixed seed, byte-identical output.
+  \item \dn{Not MDR and not selectivity} --- our reward model has no
+        MDR-specific and no haemolysis endpoint, so we would be guessing.
+  \item Entered on the \key{full track}.
 \end{itemize}
 
 \srcnote{The experimental phase draws 25 of our 100 at random, so the whole
@@ -37,12 +36,12 @@ reward predicts a binary per-target activity probability and nothing else.}
 \end{frame}
 
 % ---------------------------------------------------------------- 3 ----------
-\begin{frame}{The task, and the twist}
+\begin{frame}{The scoring function was hidden}
 \key{50{,}000} peptides, plus a ranked \key{top 100}.
 
 \medskip
 Scored on realism, activity and diversity --- with the weights
-\dn{withheld until Phase 1 closed}, by design.
+\dn{withheld until Phase 1 closed}.
 
 \medskip
 \begin{center}
@@ -71,10 +70,10 @@ AP is the column that matters for ranking, and it is the one we win.}
 
 % ---------------------------------------------------------------- 4 ----------
 \begin{frame}[standout]
-If our only guide is a surrogate\\
-we cannot check,\\[0.9em]
-the question is not \emph{how hard can we optimise it}\\[0.9em]
-but \textbf{how far should it be allowed to move us.}
+Our reward model is weak,\\
+and we cannot check it.\\[1.1em]
+So we \textbf{capped how far it was}\\
+\textbf{allowed to move the generator.}
 \end{frame}
 
 % ---------------------------------------------------------------- 5 ----------
